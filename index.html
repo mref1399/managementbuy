@@ -8,134 +8,149 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>فرم درخواست پرداخت</title>
+    <meta name="theme-color" content="#12476b">
 
-    <link rel="stylesheet" href="styles.css">
+    <title>سامانه درخواست پرداخت</title>
+
+    <link rel="stylesheet" href="./styles.css?v=3">
+
+    <script
+        async
+        src="https://developer.eitaa.com/eitaa-web-app.js">
+    </script>
+
+    <script defer src="./app.js?v=3"></script>
 
 </head>
 
 <body>
 
-<div class="container">
+<main class="container">
 
-    <header>
+    <header class="header">
 
-        <h1>فرم درخواست پرداخت</h1>
+        <div class="header-icon">📋</div>
 
-        <p class="subtitle">
-            درخواست صدور چک، حواله بانکی یا دریافت نقدی
+        <h1>سامانه درخواست پرداخت</h1>
+
+        <p>
+            فرم درخواست صدور چک، حواله بانکی یا دریافت نقدی
         </p>
 
     </header>
 
-    <!-- وضعیت اتصال به ایتا -->
+    <!-- وضعیت برنامه -->
 
-    <div id="status" class="status-info">
-        در حال اتصال به ایتا...
+    <div id="status" class="status">
+        نسخه آزمایشی فرم
     </div>
 
     <!-- اطلاعات کاربر ایتا -->
 
-    <div id="userInfo" class="user-info-card hidden">
+    <section id="userInfo" class="card hidden">
 
-        <p>
-            نام:
-            <span id="firstName"></span>
-        </p>
+        <h2>اطلاعات کاربر ایتا</h2>
 
-        <p>
-            نام خانوادگی:
-            <span id="lastName"></span>
-        </p>
+        <div class="user-row">
 
-        <p>
-            نام کاربری:
-            <span id="username"></span>
-        </p>
+            <span>نام کاربر:</span>
 
-    </div>
+            <strong id="eitaaName"></strong>
 
-    <form id="paymentForm"
-          autocomplete="off"
-          onsubmit="return false;">
+        </div>
+
+        <div class="user-row">
+
+            <span>شناسه عددی:</span>
+
+            <strong id="eitaaId" dir="ltr"></strong>
+
+        </div>
+
+        <div class="user-row">
+
+            <span>نام کاربری:</span>
+
+            <strong id="eitaaUsername" dir="ltr"></strong>
+
+        </div>
+
+    </section>
+
+    <form id="paymentForm" autocomplete="off">
 
         <!-- بخش اول -->
 
         <section class="card">
 
-            <h2>۱. مشخصات درخواست</h2>
+            <h2>
+                <span class="number">۱</span>
+                مشخصات درخواست
+            </h2>
 
             <div class="row">
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="requestNumber">
-                        شماره
-                    </label>
+                    شماره درخواست
 
                     <input
                         type="text"
                         id="requestNumber"
                         inputmode="numeric"
-                        placeholder="شماره درخواست">
+                        placeholder="شماره">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="requestDate">
-                        تاریخ
-                    </label>
+                    تاریخ درخواست
 
                     <input
                         type="text"
                         id="requestDate"
-                        placeholder="۱۴۰۵/۰۱/۰۱">
+                        class="jalali-date"
+                        placeholder="انتخاب تاریخ"
+                        readonly>
 
-                </div>
+                </label>
 
             </div>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="applicant">
-                    نام درخواست‌کننده
-                </label>
+                نام درخواست‌کننده
 
                 <input
                     type="text"
                     id="applicant"
                     placeholder="نام و نام خانوادگی">
 
-            </div>
+            </label>
 
             <div class="row">
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="groupCode">
-                        کد گروه
-                    </label>
+                    کد گروه
 
                     <input
                         type="text"
                         id="groupCode"
                         placeholder="کد گروه">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="projectCode">
-                        کد پروژه
-                    </label>
+                    کد پروژه
 
                     <input
                         type="text"
                         id="projectCode"
                         placeholder="کد پروژه">
 
-                </div>
+                </label>
 
             </div>
 
@@ -145,86 +160,83 @@
 
         <section class="card">
 
-            <h2>۲. مشخصات خرید</h2>
+            <h2>
+                <span class="number">۲</span>
+                مشخصات خرید
+            </h2>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="sellerName">
-                    نام فروشنده
-                </label>
+                نام فروشنده
 
                 <input
                     type="text"
                     id="sellerName"
                     placeholder="نام شخص یا شرکت">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="purchaseDescription">
-                    بابت
-                </label>
+                بابت
 
                 <textarea
                     id="purchaseDescription"
                     placeholder="شرح خرید کالا یا خدمات"></textarea>
 
-            </div>
+            </label>
 
             <div class="field">
 
-                <label>
-                    نوع هزینه و مصرف
+                نوع هزینه و مصرف
+
+            </div>
+
+            <div class="options">
+
+                <label class="option">
+
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="companyAssets">
+
+                    اموال شرکت
+
                 </label>
 
-                <div class="options">
+                <label class="option">
 
-                    <label class="option">
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="projectUse">
 
-                        <input
-                            type="checkbox"
-                            name="expenseType"
-                            value="companyAssets">
+                    مصرفی در پروژه
 
-                        اموال شرکت
+                </label>
 
-                    </label>
+                <label class="option">
 
-                    <label class="option">
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="maintenance">
 
-                        <input
-                            type="checkbox"
-                            name="expenseType"
-                            value="projectUse">
+                    تعمیر و نگهداری
 
-                        مصرفی در پروژه
+                </label>
 
-                    </label>
+                <label class="option">
 
-                    <label class="option">
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="services">
 
-                        <input
-                            type="checkbox"
-                            name="expenseType"
-                            value="maintenance">
+                    خدمات
 
-                        تعمیر و نگهداری
-
-                    </label>
-
-                    <label class="option">
-
-                        <input
-                            type="checkbox"
-                            name="expenseType"
-                            value="services">
-
-                        خدمات
-
-                    </label>
-
-                </div>
+                </label>
 
             </div>
 
@@ -234,13 +246,14 @@
 
         <section class="card">
 
-            <h2>۳. مبلغ درخواستی</h2>
+            <h2>
+                <span class="number">۳</span>
+                مبلغ درخواستی
+            </h2>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="amount">
-                    مبلغ درخواستی به عدد (ریال)
-                </label>
+                مبلغ به عدد (ریال)
 
                 <input
                     type="text"
@@ -249,19 +262,19 @@
                     inputmode="numeric"
                     placeholder="۰">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="amountWords">
-                    مبلغ به حروف (ریال)
-                </label>
+                مبلغ به حروف
 
                 <textarea
                     id="amountWords"
-                    placeholder="مبلغ به حروف"></textarea>
+                    class="amount-words"
+                    placeholder="مبلغ به صورت خودکار نوشته می‌شود"
+                    readonly></textarea>
 
-            </div>
+            </label>
 
         </section>
 
@@ -269,13 +282,14 @@
 
         <section class="card">
 
-            <h2>۴. اطلاعات پرداخت</h2>
+            <h2>
+                <span class="number">۴</span>
+                اطلاعات پرداخت
+            </h2>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="cardNumber">
-                    کارت به کارت
-                </label>
+                کارت به کارت
 
                 <input
                     type="text"
@@ -285,13 +299,11 @@
                     maxlength="19"
                     placeholder="0000-0000-0000-0000">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="checkAccount">
-                    چک به شماره حساب
-                </label>
+                چک به شماره حساب
 
                 <input
                     type="text"
@@ -300,13 +312,11 @@
                     inputmode="numeric"
                     placeholder="شماره حساب">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="shebaNumber">
-                    حواله بانکی (شماره شبا)
-                </label>
+                حواله بانکی (شماره شبا)
 
                 <input
                     type="text"
@@ -315,46 +325,40 @@
                     maxlength="26"
                     placeholder="IR">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="bankName">
-                    بانک
-                </label>
+                بانک
 
                 <input
                     type="text"
                     id="bankName"
                     placeholder="نام بانک">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="accountOwner">
-                    به نام
-                </label>
+                به نام
 
                 <input
                     type="text"
                     id="accountOwner"
                     placeholder="نام صاحب حساب">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="officialInfo">
-                    رسمی
-                </label>
+                رسمی
 
                 <input
                     type="text"
                     id="officialInfo"
                     placeholder="اطلاعات مربوطه">
 
-            </div>
+            </label>
 
         </section>
 
@@ -362,51 +366,54 @@
 
         <section class="card">
 
-            <h2>۵. امضاها و تأییدات</h2>
+            <h2>
+                <span class="number">۵</span>
+                تأییدات درخواست
+            </h2>
 
-            <div class="signature-grid">
+            <div class="approval-list">
 
-                <div class="signature-box">
+                <label class="approval-item">
 
-                    <strong>درخواست‌کننده</strong>
+                    <input
+                        type="checkbox"
+                        id="applicantApproval">
 
-                    <div
-                        class="signature-space"
-                        id="applicantSignature">
+                    <span>
+                        تأیید درخواست‌کننده
+                    </span>
 
-                        محل امضا
+                </label>
 
-                    </div>
+                <label class="approval-item">
 
-                </div>
+                    <input
+                        type="checkbox"
+                        id="unitManagerApproval"
+                        disabled>
 
-                <div class="signature-box">
+                    <span>
+                        تأیید مدیر واحد
+                    </span>
 
-                    <strong>مدیر واحد</strong>
+                    <small>🔒</small>
 
-                    <div
-                        class="signature-space"
-                        id="unitManagerSignature">
+                </label>
 
-                        محل امضا
+                <label class="approval-item">
 
-                    </div>
+                    <input
+                        type="checkbox"
+                        id="projectManagerApproval"
+                        disabled>
 
-                </div>
+                    <span>
+                        تأیید مدیر پروژه
+                    </span>
 
-                <div class="signature-box">
+                    <small>🔒</small>
 
-                    <strong>مدیر پروژه</strong>
-
-                    <div
-                        class="signature-space"
-                        id="projectManagerSignature">
-
-                        محل امضا
-
-                    </div>
-
-                </div>
+                </label>
 
             </div>
 
@@ -416,42 +423,38 @@
 
         <section class="card">
 
-            <h2>۶. تأیید مدیرعامل</h2>
+            <h2>
+                <span class="number">۶</span>
+                تأیید مدیرعامل
+            </h2>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="approvedAmount">
-                    پرداخت مبلغ (ریال)
-                </label>
+                پرداخت مبلغ (ریال)
 
                 <input
                     type="text"
                     id="approvedAmount"
                     class="money"
-                    inputmode="numeric"
-                    placeholder="۰">
+                    placeholder="در انتظار تأیید مدیرعامل"
+                    readonly>
 
-            </div>
+            </label>
 
-            <p class="approval-text">
+            <label class="approval-item">
 
-                مورد تأیید می‌باشد.
+                <input
+                    type="checkbox"
+                    id="ceoApproval"
+                    disabled>
 
-            </p>
+                <span>
+                    پرداخت مبلغ فوق مورد تأیید مدیرعامل می‌باشد.
+                </span>
 
-            <div class="signature-box">
+                <small>🔒</small>
 
-                <strong>مدیرعامل</strong>
-
-                <div
-                    class="signature-space"
-                    id="ceoSignature">
-
-                    محل امضای مدیرعامل
-
-                </div>
-
-            </div>
+            </label>
 
         </section>
 
@@ -459,13 +462,14 @@
 
         <section class="card">
 
-            <h2>۷. تأمین وجه</h2>
+            <h2>
+                <span class="number">۷</span>
+                تأمین وجه
+            </h2>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="sourceAccount">
-                    تأمین از حساب
-                </label>
+                تأمین از حساب
 
                 <input
                     type="text"
@@ -473,20 +477,18 @@
                     inputmode="numeric"
                     placeholder="شماره حساب تأمین وجه">
 
-            </div>
+            </label>
 
-            <div class="field">
+            <label class="field">
 
-                <label for="sourceBank">
-                    بانک
-                </label>
+                بانک
 
                 <input
                     type="text"
                     id="sourceBank"
                     placeholder="نام بانک">
 
-            </div>
+            </label>
 
         </section>
 
@@ -494,49 +496,65 @@
 
         <section class="card">
 
-            <h2>۸. رسید پرداخت</h2>
+            <h2>
+                <span class="number">۸</span>
+                انواع پرداخت
+            </h2>
 
-            <!-- رسید چک -->
+            <p class="guide">
 
-            <div class="receipt">
+                نوع پرداخت را انتخاب کنید تا اطلاعات مربوط به آن باز شود.
 
-                <h3>رسید تحویل چک</h3>
+            </p>
 
-                <div class="row">
+            <!-- انتخاب چک -->
 
-                    <div class="field">
+            <label class="approval-item payment-option">
 
-                        <label for="checkNumber">
-                            چک شماره
-                        </label>
+                <input
+                    type="checkbox"
+                    id="payCheck"
+                    data-target="checkReceipt">
 
-                        <input
-                            type="text"
-                            id="checkNumber"
-                            inputmode="numeric">
+                <span>📝 پرداخت از طریق چک</span>
 
-                    </div>
+            </label>
 
-                    <div class="field">
+            <fieldset
+                id="checkReceipt"
+                class="receipt hidden"
+                disabled>
 
-                        <label for="checkDate">
-                            مورخ
-                        </label>
+                <h3>مشخصات پرداخت چک</h3>
 
-                        <input
-                            type="text"
-                            id="checkDate"
-                            placeholder="۱۴۰۵/۰۱/۰۱">
+                <label class="field">
 
-                    </div>
+                    شماره چک
 
-                </div>
+                    <input
+                        type="text"
+                        id="checkNumber"
+                        inputmode="numeric"
+                        placeholder="شماره چک">
 
-                <div class="field">
+                </label>
 
-                    <label for="currentAccount">
-                        عهده جاری
-                    </label>
+                <label class="field">
+
+                    تاریخ چک
+
+                    <input
+                        type="text"
+                        id="checkDate"
+                        class="jalali-date"
+                        placeholder="انتخاب تاریخ"
+                        readonly>
+
+                </label>
+
+                <label class="field">
+
+                    عهده جاری
 
                     <input
                         type="text"
@@ -544,140 +562,150 @@
                         inputmode="numeric"
                         placeholder="شماره حساب جاری">
 
-                </div>
+                </label>
 
                 <div class="row">
 
-                    <div class="field">
+                    <label class="field">
 
-                        <label for="checkBank">
-                            بانک
-                        </label>
+                        بانک
 
                         <input
                             type="text"
                             id="checkBank">
 
-                    </div>
+                    </label>
 
-                    <div class="field">
+                    <label class="field">
 
-                        <label for="checkBranch">
-                            شعبه
-                        </label>
+                        شعبه
 
                         <input
                             type="text"
                             id="checkBranch">
 
-                    </div>
+                    </label>
 
                 </div>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="checkReceiver">
-                        تحویل اینجانب
-                    </label>
+                    تحویل اینجانب
 
                     <input
                         type="text"
                         id="checkReceiver"
                         placeholder="نام تحویل‌گیرنده چک">
 
-                </div>
+                </label>
 
-                <p>گردید.</p>
+                <label class="approval-item">
 
-                <div class="signature-box">
+                    <input
+                        type="checkbox"
+                        id="checkApproval">
 
-                    <strong>امضای تحویل‌گیرنده چک</strong>
+                    <span>
+                        تحویل چک را تأیید می‌کنم.
+                    </span>
 
-                    <div
-                        id="checkSignature"
-                        class="signature-space">
+                </label>
 
-                        محل امضا
+            </fieldset>
 
-                    </div>
+            <!-- انتخاب حواله بانکی -->
 
-                </div>
+            <label class="approval-item payment-option">
 
-            </div>
+                <input
+                    type="checkbox"
+                    id="payTransfer"
+                    data-target="transferReceipt">
 
-            <!-- رسید حواله بانکی -->
+                <span>🏦 حواله بانکی</span>
 
-            <div class="receipt">
+            </label>
 
-                <h3>رسید حواله بانکی</h3>
+            <fieldset
+                id="transferReceipt"
+                class="receipt hidden"
+                disabled>
 
-                <div class="field">
+                <h3>مشخصات حواله بانکی</h3>
 
-                    <label for="transferAccount">
-                        حواله بانکی از حساب
-                    </label>
+                <label class="field">
+
+                    حواله بانکی از حساب
 
                     <input
                         type="text"
                         id="transferAccount"
-                        inputmode="numeric">
+                        inputmode="numeric"
+                        placeholder="شماره حساب">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="transactionNumber">
-                        شماره تراکنش
-                    </label>
+                    شماره تراکنش
 
                     <input
                         type="text"
-                        id="transactionNumber">
+                        id="transactionNumber"
+                        placeholder="شماره پیگیری تراکنش">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="transferDate">
-                        در تاریخ
-                    </label>
+                    تاریخ انجام حواله
 
                     <input
                         type="text"
                         id="transferDate"
-                        placeholder="۱۴۰۵/۰۱/۰۱">
+                        class="jalali-date"
+                        placeholder="انتخاب تاریخ"
+                        readonly>
 
-                </div>
+                </label>
 
-                <p>انجام پذیرفت.</p>
+                <label class="approval-item">
 
-                <div class="signature-box">
+                    <input
+                        type="checkbox"
+                        id="transferApproval">
 
-                    <strong>امضا</strong>
+                    <span>
+                        انجام حواله بانکی را تأیید می‌کنم.
+                    </span>
 
-                    <div
-                        id="transferSignature"
-                        class="signature-space">
+                </label>
 
-                        محل امضا
+            </fieldset>
 
-                    </div>
+            <!-- انتخاب وجه نقد -->
 
-                </div>
+            <label class="approval-item payment-option">
 
-            </div>
+                <input
+                    type="checkbox"
+                    id="payCash"
+                    data-target="cashReceipt">
 
-            <!-- رسید وجه نقد -->
+                <span>💵 پرداخت وجه نقد</span>
 
-            <div class="receipt">
+            </label>
 
-                <h3>رسید دریافت وجه نقد</h3>
+            <fieldset
+                id="cashReceipt"
+                class="receipt hidden"
+                disabled>
 
-                <div class="field">
+                <h3>مشخصات پرداخت وجه نقد</h3>
 
-                    <label for="cashAmount">
-                        وجه نقدی به مبلغ (ریال)
-                    </label>
+                <label class="field">
+
+                    وجه نقدی به مبلغ (ریال)
 
                     <input
                         type="text"
@@ -686,81 +714,182 @@
                         inputmode="numeric"
                         placeholder="۰">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="cashReceiver">
-                        تحویل اینجانب
-                    </label>
+                    تحویل اینجانب
 
                     <input
                         type="text"
                         id="cashReceiver"
-                        placeholder="نام دریافت‌کننده وجه نقد">
+                        placeholder="نام تحویل‌گیرنده وجه">
 
-                </div>
+                </label>
 
-                <div class="field">
+                <label class="field">
 
-                    <label for="cashDate">
-                        در تاریخ
-                    </label>
+                    تاریخ دریافت وجه نقد
 
                     <input
                         type="text"
                         id="cashDate"
-                        placeholder="۱۴۰۵/۰۱/۰۱">
+                        class="jalali-date"
+                        placeholder="انتخاب تاریخ"
+                        readonly>
 
-                </div>
+                </label>
 
-                <p>گردید.</p>
+                <label class="approval-item">
 
-                <div class="signature-box">
+                    <input
+                        type="checkbox"
+                        id="cashApproval">
 
-                    <strong>امضای دریافت‌کننده وجه نقد</strong>
+                    <span>
+                        دریافت وجه نقد را تأیید می‌کنم.
+                    </span>
 
-                    <div
-                        id="cashSignature"
-                        class="signature-space">
+                </label>
 
-                        محل امضا
+            </fieldset>
 
-                    </div>
+        </section>
 
-                </div>
+        <!-- دکمه‌های برنامه -->
 
-            </div>
+        <section class="card actions">
+
+            <button
+                type="button"
+                id="submitBtn"
+                class="btn btn-primary"
+                disabled>
+
+                ارسال درخواست
+
+            </button>
+
+            <button
+                type="button"
+                id="resetBtn"
+                class="btn btn-secondary">
+
+                پاک کردن اطلاعات فرم
+
+            </button>
+
+            <button
+                type="button"
+                id="closeBtn"
+                class="btn btn-close">
+
+                بستن برنامک
+
+            </button>
+
+            <p class="guide">
+
+                در نسخه آزمایشی اطلاعات ثبت یا ارسال نمی‌شود.
+
+            </p>
 
         </section>
 
     </form>
 
-    <!-- دکمه‌های ایتا -->
+    <footer>
 
-    <div class="actions">
+        سامانه درخواست پرداخت وجه
 
-        <button id="getUserBtn" disabled>
-            دریافت اطلاعات من از ایتا
-        </button>
+        <br>
 
-        <button id="closeBtn">
-            بستن برنامک
-        </button>
+        نسخه ۳.۰
+
+    </footer>
+
+</main>
+
+<!-- تقویم شمسی -->
+
+<div
+    id="calendarOverlay"
+    class="calendar-overlay hidden">
+
+    <div
+        class="calendar-box"
+        role="dialog"
+        aria-modal="true"
+        aria-label="تقویم شمسی">
+
+        <div class="calendar-title">
+
+            📅 انتخاب تاریخ
+
+        </div>
+
+        <div class="calendar-navigation">
+
+            <button
+                type="button"
+                id="prevMonth">
+
+                ماه قبل
+
+            </button>
+
+            <strong id="calendarTitle"></strong>
+
+            <button
+                type="button"
+                id="nextMonth">
+
+                ماه بعد
+
+            </button>
+
+        </div>
+
+        <div class="calendar-week">
+
+            <span>ش</span>
+            <span>ی</span>
+            <span>د</span>
+            <span>س</span>
+            <span>چ</span>
+            <span>پ</span>
+            <span>ج</span>
+
+        </div>
+
+        <div
+            id="calendarDays"
+            class="calendar-days">
+        </div>
+
+        <div class="calendar-footer">
+
+            <button
+                type="button"
+                id="todayBtn">
+
+                امروز
+
+            </button>
+
+            <button
+                type="button"
+                id="closeCalendar">
+
+                انصراف
+
+            </button>
+
+        </div>
 
     </div>
 
-    <p class="footer">
-        نسخه آزمایشی ـ اطلاعات ذخیره نمی‌شود
-    </p>
-
 </div>
-
-<!-- ارتباط با ایتا -->
-
-<script src="https://eitaa.com/eitaa-js-sdk.js"></script>
-
-<script src="app.js"></script>
 
 </body>
 
