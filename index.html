@@ -1,1053 +1,634 @@
-"use strict";
-
-// ===========================================
-// سامانه درخواست پرداخت
-// نسخه 3.0
-// ===========================================
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 
-const $ = id => document.getElementById(id);
+<head>
 
-// ===========================================
-// تبدیل اعداد
-// ===========================================
+    <meta charset="UTF-8">
 
-function toEnglish(value) {
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    return String(value)
+    <meta name="theme-color" content="#12476b">
 
-        .replace(/[۰-۹]/g, n =>
-            "۰۱۲۳۴۵۶۷۸۹".indexOf(n)
-        )
+    <title>سامانه درخواست پرداخت</title>
 
-        .replace(/[٠-٩]/g, n =>
-            "٠١٢٣٤٥٦٧٨٩".indexOf(n)
-        );
+    <link rel="stylesheet" href="./styles.css?v=4">
 
-}
+    <script
+        async
+        src="https://developer.eitaa.com/eitaa-web-app.js">
+    </script>
 
-function toPersian(value) {
+    <script defer src="./app.js?v=4"></script>
 
-    return String(value).replace(
-        /\d/g,
-        n => "۰۱۲۳۴۵۶۷۸۹"[Number(n)]
-    );
+</head>
 
-}
+<body>
 
-function onlyNumbers(value) {
+<main class="container">
 
-    return toEnglish(value).replace(/\D/g, "");
+    <header class="header">
 
-}
+        <div class="header-icon">📋</div>
 
-// ===========================================
-// تبدیل عدد به حروف فارسی
-// ===========================================
+        <h1>سامانه درخواست پرداخت</h1>
 
-function threeDigitsToWords(number) {
+        <p>
+            کارت به کارت، چک و حواله بانکی
+        </p>
 
-    const one = [
+    </header>
 
-        "",
-        "یک",
-        "دو",
-        "سه",
-        "چهار",
-        "پنج",
-        "شش",
-        "هفت",
-        "هشت",
-        "نه",
-        "ده",
-        "یازده",
-        "دوازده",
-        "سیزده",
-        "چهارده",
-        "پانزده",
-        "شانزده",
-        "هفده",
-        "هجده",
-        "نوزده"
+    <!-- وضعیت برنامه -->
 
-    ];
+    <div id="status" class="status">
+        نسخه آزمایشی فرم
+    </div>
 
-    const tens = [
+    <!-- اطلاعات کاربر ایتا -->
 
-        "",
-        "",
-        "بیست",
-        "سی",
-        "چهل",
-        "پنجاه",
-        "شصت",
-        "هفتاد",
-        "هشتاد",
-        "نود"
+    <section id="userInfo" class="card hidden">
 
-    ];
+        <h2>اطلاعات کاربر ایتا</h2>
 
-    const hundreds = [
+        <div class="user-row">
 
-        "",
-        "یکصد",
-        "دویست",
-        "سیصد",
-        "چهارصد",
-        "پانصد",
-        "ششصد",
-        "هفتصد",
-        "هشتصد",
-        "نهصد"
+            <span>نام کاربر:</span>
 
-    ];
+            <strong id="eitaaName"></strong>
 
-    const parts = [];
+        </div>
 
-    if (number >= 100) {
+        <div class="user-row">
 
-        parts.push(
-            hundreds[Math.floor(number / 100)]
-        );
+            <span>شناسه عددی:</span>
 
-        number %= 100;
+            <strong id="eitaaId" dir="ltr"></strong>
 
-    }
+        </div>
 
-    if (number >= 20) {
+        <div class="user-row">
 
-        parts.push(
-            tens[Math.floor(number / 10)]
-        );
+            <span>نام کاربری:</span>
 
-        number %= 10;
+            <strong id="eitaaUsername" dir="ltr"></strong>
 
-    }
+        </div>
 
-    if (number > 0) {
+    </section>
 
-        parts.push(one[number]);
+    <p class="status warning">پیش‌نمایش عمومی است. محدودیت دسترسی و ارسال فعال نیست. فقط اطلاعات آزمایشی وارد کنید.</p>
+<form id="paymentForm" autocomplete="off">
 
-    }
+        <!-- بخش اول -->
 
-    return parts.join(" و ");
+        <section class="card">
 
-}
+            <h2>
+                <span class="number">۱</span>
+                مشخصات درخواست
+            </h2>
 
-function numberToWords(value) {
+            <div class="row">
 
-    let number = onlyNumbers(value);
+                <label class="field">
 
-    number = number.replace(/^0+(?=\d)/, "");
+                    شماره درخواست
 
-    if (!number) return "";
+                    <input
+                        type="text"
+                        id="requestNumber"
+                        inputmode="numeric"
+                        placeholder="شماره">
 
-    if (number === "0") return "صفر ریال";
+                </label>
 
-    const scales = [
+                <label class="field">
 
-        "",
-        "هزار",
-        "میلیون",
-        "میلیارد",
-        "تریلیون",
-        "کوادریلیون"
+                    تاریخ درخواست
 
-    ];
+                    <input
+                        type="text"
+                        id="requestDate"
+                        class="jalali-date"
+                        placeholder="انتخاب تاریخ"
+                        readonly>
 
-    if (number.length > 18) {
+                </label>
 
-        return "مبلغ بیش از محدوده مجاز است.";
+            </div>
 
-    }
+            <label class="field">
 
-    const result = [];
+                نام درخواست‌کننده
 
-    let index = 0;
+                <input
+                    type="text"
+                    id="applicant"
+                    placeholder="نام و نام خانوادگی">
 
-    while (number.length > 0) {
+            </label>
 
-        const group = Number(number.slice(-3));
+            <div class="row">
 
-        number = number.slice(0, -3);
+                <label class="field">
 
-        if (group > 0) {
+                    کد گروه
 
-            let text = threeDigitsToWords(group);
+                    <input
+                        type="text"
+                        id="groupCode"
+                        placeholder="کد گروه">
 
-            if (scales[index]) {
+                </label>
 
-                text += " " + scales[index];
+                <label class="field">
 
-            }
+                    کد پروژه
 
-            result.unshift(text);
+                    <input
+                        type="text"
+                        id="projectCode"
+                        placeholder="کد پروژه">
 
-        }
+                </label>
 
-        index++;
+            </div>
 
-    }
+        </section>
 
-    return result.join(" و ") + " ریال";
+        <!-- بخش دوم -->
 
-}
+        <section class="card">
 
-// ===========================================
-// مدیریت مبالغ ریالی
-// ===========================================
+            <h2>
+                <span class="number">۲</span>
+                مشخصات خرید
+            </h2>
 
-function setupMoneyInputs() {
+            <label class="field">
 
-    document.querySelectorAll(".money")
-        .forEach(function (input) {
+                نام فروشنده
 
-            input.addEventListener("input", function () {
+                <input
+                    type="text"
+                    id="sellerName"
+                    placeholder="نام شخص یا شرکت">
 
-                let value = onlyNumbers(this.value);
+            </label>
 
-                value = value.replace(/^0+(?=\d)/, "");
+            <label class="field">
 
-                const formatted = value.replace(
-                    /\B(?=(\d{3})+(?!\d))/g,
-                    "٬"
-                );
+                بابت
 
-                this.value = toPersian(formatted);
+                <textarea
+                    id="purchaseDescription"
+                    placeholder="شرح خرید کالا یا خدمات"></textarea>
 
-                if (this.id === "amount") {
+            </label>
 
-                    $("amountWords").value =
-                        numberToWords(value);
+            <div class="field">
 
-                }
+                نوع هزینه و مصرف
 
-                this.setCustomValidity(
-                    value.length > 18
-                        ? "مبلغ نباید بیشتر از ۱۸ رقم باشد."
-                        : ""
-                );
+            </div>
 
-            });
+            <div class="options">
 
-        });
+                <label class="option">
 
-}
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="companyAssets">
 
-// ===========================================
-// مدیریت شماره کارت و شبا
-// ===========================================
+                    اموال شرکت
 
-function setupBankInputs() {
+                </label>
 
-    $("cardNumber").addEventListener(
-        "input",
-        function () {
+                <label class="option">
 
-            let value = onlyNumbers(this.value);
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="projectUse">
 
-            value = value.slice(0, 16);
+                    مصرفی در پروژه
 
-            this.value = value.replace(
-                /(\d{4})(?=\d)/g,
-                "$1-"
-            );
+                </label>
 
-        }
-    );
+                <label class="option">
 
-    $("shebaNumber").addEventListener(
-        "input",
-        function () {
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="maintenance">
 
-            let value = onlyNumbers(this.value);
+                    تعمیر و نگهداری
 
-            value = value.slice(0, 24);
+                </label>
 
-            this.value = value
-                ? "IR" + value
-                : "";
+                <label class="option">
 
-        }
-    );
+                    <input
+                        type="checkbox"
+                        name="expenseType"
+                        value="services">
 
-}
+                    خدمات
 
-// ===========================================
-// مدیریت تیک‌ها و انواع پرداخت
-// ===========================================
+                </label>
 
-function updateCheckboxes() {
+            </div>
 
-    document.querySelectorAll('input[type="checkbox"]')
-        .forEach(function (checkbox) {
+        </section>
 
-            const label = checkbox.closest("label");
+        <!-- بخش سوم -->
 
-            if (label) {
+        <section class="card">
 
-                label.classList.toggle(
-                    "checked",
-                    checkbox.checked
-                );
+            <h2>
+                <span class="number">۳</span>
+                مبلغ درخواستی
+            </h2>
 
-            }
+            <label class="field">
 
-            const targetId = checkbox.dataset.target;
+                مبلغ به عدد (ریال)
 
-            if (targetId) {
+                <input
+                    type="text"
+                    id="amount"
+                    class="money"
+                    inputmode="numeric"
+                    placeholder="۰">
 
-                const target = $(targetId);
+            </label>
 
-                if (target) {
+            <label class="field">
 
-                    target.classList.toggle(
-                        "hidden",
-                        !checkbox.checked
-                    );
+                مبلغ به حروف
 
-                    target.disabled = !checkbox.checked;
+                <textarea
+                    id="amountWords"
+                    class="amount-words"
+                    placeholder="مبلغ به صورت خودکار نوشته می‌شود"
+                    readonly></textarea>
 
-                }
+            </label>
 
-            }
+        </section>
 
-        });
+        <!-- بخش چهارم -->
 
-}
+        <section class="card">
 
-function setupCheckboxes() {
+            <h2>
+                <span class="number">۴</span>
+                اطلاعات پرداخت
+            </h2>
 
-    document.querySelectorAll('input[type="checkbox"]')
-        .forEach(function (checkbox) {
+            <p class="guide">یک یا چند روش را انتخاب کنید. فقط اطلاعات روش‌های انتخاب‌شده را وارد کنید.</p>
+<label class="approval-item payment-option"><input type="checkbox" id="payCard" data-target="detailsCard" aria-controls="detailsCard"><span>کارت به کارت</span></label>
+<fieldset id="detailsCard" class="receipt hidden" disabled><legend>اطلاعات کارت به کارت</legend>
+<label class="field">
 
-            checkbox.addEventListener(
-                "change",
-                updateCheckboxes
-            );
+                شماره کارت
 
-        });
+                <input
+                    type="text"
+                    id="cardNumber"
+                    class="bank-number"
+                    inputmode="numeric"
+                    maxlength="19"
+                    placeholder="0000-0000-0000-0000">
 
-    updateCheckboxes();
+            </label><label class="field">
 
-}
+                بانک
 
-// ===========================================
-// تقویم شمسی
-// ===========================================
+                <input
+                    type="text"
+                    id="card_bankName"
+                    placeholder="نام بانک">
 
-function setupCalendar() {
+            </label><label class="field">
 
-    const months = [
+                به نام
 
-        "فروردین",
-        "اردیبهشت",
-        "خرداد",
-        "تیر",
-        "مرداد",
-        "شهریور",
-        "مهر",
-        "آبان",
-        "آذر",
-        "دی",
-        "بهمن",
-        "اسفند"
+                <input
+                    type="text"
+                    id="card_accountOwner"
+                    placeholder="نام صاحب حساب">
 
-    ];
+            </label></fieldset>
+<label class="approval-item payment-option"><input type="checkbox" id="payCheck" data-target="detailsCheck" aria-controls="detailsCheck"><span>چک</span></label>
+<fieldset id="detailsCheck" class="receipt hidden" disabled><legend>اطلاعات چک</legend>
+<label class="field">
 
-    const DAY = 86400000;
+                شماره حساب چک
 
-    const formatter = new Intl.DateTimeFormat(
-        "en-US-u-ca-persian-nu-latn",
-        {
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-            timeZone: "Asia/Tehran"
-        }
-    );
+                <input
+                    type="text"
+                    id="checkAccount"
+                    class="bank-number"
+                    inputmode="numeric"
+                    placeholder="شماره حساب">
 
-    if (
-        formatter.resolvedOptions().calendar !== "persian"
-    ) {
+            </label><label class="field">
 
-        throw new Error("Persian calendar unavailable");
+                بانک
 
-    }
+                <input
+                    type="text"
+                    id="check_bankName"
+                    placeholder="نام بانک">
 
-    const overlay = $("calendarOverlay");
+            </label><label class="field">
 
-    let activeInput = null;
+                به نام
 
-    let monthStart = null;
+                <input
+                    type="text"
+                    id="check_accountOwner"
+                    placeholder="نام صاحب حساب">
 
-    function getJalali(date) {
+            </label></fieldset>
+<label class="approval-item payment-option"><input type="checkbox" id="payTransfer" data-target="detailsTransfer" aria-controls="detailsTransfer"><span>حواله بانکی</span></label>
+<fieldset id="detailsTransfer" class="receipt hidden" disabled><legend>اطلاعات حواله بانکی</legend>
+<label class="field">
 
-        const parts = formatter.formatToParts(date);
+                حواله بانکی (شماره شبا)
 
-        const result = {};
+                <input
+                    type="text"
+                    id="shebaNumber"
+                    class="bank-number"
+                    maxlength="26"
+                    placeholder="IR">
 
-        parts.forEach(function (part) {
+            </label><label class="field">
 
-            if (
-                part.type === "year" ||
-                part.type === "month" ||
-                part.type === "day"
-            ) {
+                بانک
 
-                result[part.type] = Number(part.value);
+                <input
+                    type="text"
+                    id="transfer_bankName"
+                    placeholder="نام بانک">
 
-            }
+            </label><label class="field">
 
-        });
+                به نام
 
-        return result;
+                <input
+                    type="text"
+                    id="transfer_accountOwner"
+                    placeholder="نام صاحب حساب">
 
-    }
+            </label></fieldset>
+<fieldset id="officialGroup" class="hidden" disabled><label class="field">
 
-    function formatDate(date) {
+                رسمی
 
-        const p = getJalali(date);
+                <input
+                    type="text"
+                    id="officialInfo"
+                    placeholder="اطلاعات مربوطه">
 
-        const year = p.year;
+            </label></fieldset>
+</section>
 
-        const month =
-            String(p.month).padStart(2, "0");
+        <!-- بخش پنجم -->
 
-        const day =
-            String(p.day).padStart(2, "0");
+        <section class="card">
 
-        return toPersian(
-            year + "/" + month + "/" + day
-        );
+            <h2>
+                <span class="number">۵</span>
+                تأییدات درخواست
+            </h2>
 
-    }
+            <div class="approval-list">
 
-    function getToday() {
+                <label class="approval-item">
 
-        const formatterToday = new Intl.DateTimeFormat(
-            "en-US-u-ca-gregory-nu-latn",
-            {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-                timeZone: "Asia/Tehran"
-            }
-        );
+                    <input
+                        type="checkbox"
+                        id="applicantApproval">
 
-        const data = {};
+                    <span>
+                        تأیید درخواست‌کننده
+                    </span>
 
-        formatterToday.formatToParts(new Date())
-            .forEach(function (part) {
+                </label>
 
-                data[part.type] = Number(part.value);
+                <label class="approval-item">
 
-            });
+                    <input
+                        type="checkbox"
+                        id="unitManagerApproval"
+                        disabled>
 
-        return new Date(
-            Date.UTC(
-                data.year,
-                data.month - 1,
-                data.day,
-                12
-            )
-        );
+                    <span>
+                        تأیید مدیر گروه
+                    </span>
 
-    }
+                    <small>🔒</small>
 
-    function firstDayOfMonth(date) {
+                </label>
 
-        const jalali = getJalali(date);
+                <label class="approval-item">
 
-        return new Date(
-            date.getTime() -
-            (jalali.day - 1) * DAY
-        );
+                    <input
+                        type="checkbox"
+                        id="projectManagerApproval"
+                        disabled>
 
-    }
+                    <span>
+                        تأیید مدیر پروژه
+                    </span>
 
-    function setDate(input, date) {
+                    <small>🔒</small>
 
-        input.value = formatDate(date);
+                </label>
 
-        input.dataset.timestamp =
-            String(date.getTime());
+            </div>
 
-        input.dispatchEvent(
-            new Event("change", {
-                bubbles: true
-            })
-        );
+        </section>
 
-    }
+        <!-- بخش ششم -->
 
-    function closeCalendar() {
+        <section class="card">
 
-        overlay.classList.add("hidden");
+            <h2>
+                <span class="number">۶</span>
+                تأیید مدیرعامل
+            </h2>
 
-        document.body.style.overflow = "";
+            <label class="field">
 
-        activeInput = null;
+                پرداخت مبلغ (ریال)
 
-    }
+                <input
+                    type="text"
+                    id="approvedAmount"
+                    class="money"
+                    placeholder="در انتظار تأیید مدیرعامل"
+                    readonly>
 
-    function renderCalendar() {
+            </label>
 
-        const daysBox = $("calendarDays");
+            <label class="approval-item">
 
-        const current = getJalali(monthStart);
+                <input
+                    type="checkbox"
+                    id="ceoApproval"
+                    disabled>
 
-        $("calendarTitle").textContent =
-            months[current.month - 1] +
-            " " +
-            toPersian(current.year);
+                <span>
+                    پرداخت مبلغ فوق مورد تأیید مدیرعامل می‌باشد.
+                </span>
 
-        daysBox.innerHTML = "";
+                <small>🔒</small>
 
-        const emptyDays =
-            (monthStart.getUTCDay() + 1) % 7;
+            </label>
 
-        for (let i = 0; i < emptyDays; i++) {
+        </section>
 
-            daysBox.appendChild(
-                document.createElement("div")
-            );
+        <!-- دکمه‌های برنامه -->
 
-        }
+        <section class="card actions">
 
-        const todayText = formatDate(getToday());
+            <button
+                type="button"
+                id="submitBtn"
+                class="btn btn-primary"
+                disabled>
 
-        for (let i = 0; i < 31; i++) {
+                ارسال درخواست
 
-            const date = new Date(
-                monthStart.getTime() + i * DAY
-            );
+            </button>
 
-            const jalali = getJalali(date);
+            <button
+                type="button"
+                id="resetBtn"
+                class="btn btn-secondary">
 
-            if (jalali.month !== current.month) {
+                پاک کردن اطلاعات فرم
 
-                break;
+            </button>
 
-            }
+            <button
+                type="button"
+                id="closeBtn"
+                class="btn btn-close">
 
-            const button =
-                document.createElement("button");
+                بستن برنامک
 
-            button.type = "button";
+            </button>
 
-            button.className = "calendar-day";
+            <p class="guide">
 
-            button.textContent =
-                toPersian(jalali.day);
+                در نسخه آزمایشی اطلاعات ثبت یا ارسال نمی‌شود.
 
-            button.setAttribute(
-                "aria-label",
-                formatDate(date)
-            );
+            </p>
 
-            if (date.getUTCDay() === 5) {
+        </section>
 
-                button.classList.add("friday");
+    </form>
 
-            }
+    <footer>
 
-            if (formatDate(date) === todayText) {
+        سامانه درخواست پرداخت وجه
 
-                button.classList.add("today");
+        <br>
 
-            }
+        نسخه ۴.۰
 
-            if (
-                activeInput &&
-                activeInput.value === formatDate(date)
-            ) {
+    </footer>
 
-                button.classList.add("selected");
+</main>
 
-            }
+<!-- تقویم شمسی -->
 
-            button.addEventListener(
-                "click",
-                function () {
+<div
+    id="calendarOverlay"
+    class="calendar-overlay hidden">
 
-                    if (activeInput) {
+    <div
+        class="calendar-box"
+        role="dialog"
+        aria-modal="true"
+        aria-label="تقویم شمسی">
 
-                        setDate(activeInput, date);
+        <div class="calendar-title">
 
-                    }
+            📅 انتخاب تاریخ
 
-                    closeCalendar();
+        </div>
 
-                }
-            );
+        <div class="calendar-navigation">
 
-            daysBox.appendChild(button);
+            <button
+                type="button"
+                id="prevMonth">
 
-        }
+                ماه قبل
 
-    }
+            </button>
 
-    function openCalendar(input) {
+            <strong id="calendarTitle"></strong>
 
-        activeInput = input;
+            <button
+                type="button"
+                id="nextMonth">
 
-        const timestamp =
-            Number(input.dataset.timestamp);
+                ماه بعد
 
-        const date = timestamp
-            ? new Date(timestamp)
-            : getToday();
+            </button>
 
-        monthStart = firstDayOfMonth(date);
+        </div>
 
-        overlay.classList.remove("hidden");
+        <div class="calendar-week">
 
-        document.body.style.overflow = "hidden";
+            <span>ش</span>
+            <span>ی</span>
+            <span>د</span>
+            <span>س</span>
+            <span>چ</span>
+            <span>پ</span>
+            <span>ج</span>
 
-        renderCalendar();
+        </div>
 
-    }
+        <div
+            id="calendarDays"
+            class="calendar-days">
+        </div>
 
-    document.querySelectorAll(".jalali-date")
-        .forEach(function (input) {
+        <div class="calendar-footer">
 
-            input.readOnly = true;
+            <button
+                type="button"
+                id="todayBtn">
 
-            input.addEventListener(
-                "click",
-                function () {
+                امروز
 
-                    openCalendar(input);
+            </button>
 
-                }
-            );
+            <button
+                type="button"
+                id="closeCalendar">
 
-            input.addEventListener(
-                "keydown",
-                function (event) {
+                انصراف
 
-                    if (
-                        event.key === "Enter" ||
-                        event.key === " "
-                    ) {
+            </button>
 
-                        event.preventDefault();
+        </div>
 
-                        openCalendar(input);
+    </div>
 
-                    }
+</div>
 
-                }
-            );
+</body>
 
-        });
-
-    $("prevMonth").addEventListener(
-        "click",
-        function () {
-
-            monthStart = firstDayOfMonth(
-                new Date(monthStart.getTime() - DAY)
-            );
-
-            renderCalendar();
-
-        }
-    );
-
-    $("nextMonth").addEventListener(
-        "click",
-        function () {
-
-            monthStart = firstDayOfMonth(
-                new Date(
-                    monthStart.getTime() + 32 * DAY
-                )
-            );
-
-            renderCalendar();
-
-        }
-    );
-
-    $("todayBtn").addEventListener(
-        "click",
-        function () {
-
-            if (activeInput) {
-
-                setDate(activeInput, getToday());
-
-            }
-
-            closeCalendar();
-
-        }
-    );
-
-    $("closeCalendar").addEventListener(
-        "click",
-        closeCalendar
-    );
-
-    overlay.addEventListener(
-        "click",
-        function (event) {
-
-            if (event.target === overlay) {
-
-                closeCalendar();
-
-            }
-
-        }
-    );
-
-    document.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (event.key === "Escape") {
-
-                closeCalendar();
-
-            }
-
-        }
-    );
-
-    function resetDates() {
-
-        document.querySelectorAll(".jalali-date")
-            .forEach(function (input) {
-
-                delete input.dataset.timestamp;
-
-            });
-
-        setDate($("requestDate"), getToday());
-
-    }
-
-    resetDates();
-
-    return resetDates;
-
-}
-
-// ===========================================
-// وضعیت برنامه
-// ===========================================
-
-function showStatus(message, type = "") {
-
-    $("status").textContent = message;
-
-    $("status").className = "status " + type;
-
-}
-
-// ===========================================
-// ارتباط با برنامک ایتا
-// ===========================================
-
-let eitaaUserName = "";
-
-function getEitaaApp() {
-
-    return (
-        window.Eitaa?.WebApp ||
-        window.eitaa?.WebApp ||
-        null
-    );
-
-}
-
-function setupEitaa() {
-
-    try {
-
-        const app = getEitaaApp();
-
-        if (!app) {
-
-            showStatus(
-                "نسخه آزمایشی | فرم بدون اتصال به ایتا باز شده است.",
-                "warning"
-            );
-
-            return;
-
-        }
-
-        if (typeof app.ready === "function") {
-
-            app.ready();
-
-        }
-
-        const user = app.initDataUnsafe?.user;
-
-        if (!user) {
-
-            showStatus(
-                "فرم آماده است؛ اطلاعات کاربر ایتا دریافت نشد.",
-                "warning"
-            );
-
-            return;
-
-        }
-
-        const firstName =
-            user.first_name || user.firstName || "";
-
-        const lastName =
-            user.last_name || user.lastName || "";
-
-        eitaaUserName =
-            [firstName, lastName]
-                .filter(Boolean)
-                .join(" ");
-
-        $("eitaaName").textContent =
-            eitaaUserName || "ثبت نشده";
-
-        $("eitaaId").textContent =
-            user.id != null
-                ? String(user.id)
-                : "دریافت نشد";
-
-        $("eitaaUsername").textContent =
-            user.username
-                ? "@" + user.username
-                : "ثبت نشده";
-
-        $("userInfo").classList.remove("hidden");
-
-        if (
-            eitaaUserName &&
-            !$("applicant").value
-        ) {
-
-            $("applicant").value = eitaaUserName;
-
-        }
-
-        showStatus(
-            "اطلاعات ایتا دریافت شد | نسخه آزمایشی",
-            "success"
-        );
-
-        /*
-          اطلاعات دریافت‌شده از محیط مرورگر
-          فقط برای نمایش استفاده می‌شود.
-
-          مجوز ارسال باید در سرور بررسی شود.
-        */
-
-    } catch (error) {
-
-        console.error("Eitaa SDK error:", error);
-
-        showStatus(
-            "فرم آماده است؛ ارتباط با ایتا برقرار نشد.",
-            "warning"
-        );
-
-    }
-
-}
-
-// ===========================================
-// راه‌اندازی برنامه
-// ===========================================
-
-function initApp() {
-
-    const form = $("paymentForm");
-
-    // جلوگیری از ارسال ناخواسته فرم
-
-    form.addEventListener(
-        "submit",
-        function (event) {
-
-            event.preventDefault();
-
-        }
-    );
-
-    // کنترل مبالغ
-
-    setupMoneyInputs();
-
-    // اطلاعات بانکی
-
-    setupBankInputs();
-
-    // تیک‌های انتخاب
-
-    setupCheckboxes();
-
-    // تقویم شمسی
-
-    let resetDates = function () {};
-
-    try {
-
-        resetDates = setupCalendar();
-
-    } catch (error) {
-
-        console.error("Calendar error:", error);
-
-        document.querySelectorAll(".jalali-date")
-            .forEach(function (input) {
-
-                input.readOnly = false;
-
-                input.placeholder = "۱۴۰۵/۰۱/۰۱";
-
-            });
-
-        const warning =
-            document.createElement("p");
-
-        warning.className = "status warning";
-
-        warning.textContent =
-            "تقویم در این دستگاه پشتیبانی نمی‌شود؛ تاریخ را دستی وارد کنید.";
-
-        $("status").after(warning);
-
-    }
-
-    // پاک کردن اطلاعات فرم
-
-    $("resetBtn").addEventListener(
-        "click",
-        function () {
-
-            const accepted = window.confirm(
-                "آیا از پاک کردن اطلاعات فرم اطمینان دارید؟"
-            );
-
-            if (!accepted) return;
-
-            form.reset();
-
-            document.querySelectorAll(".money")
-                .forEach(function (input) {
-
-                    input.setCustomValidity("");
-
-                });
-
-            updateCheckboxes();
-
-            resetDates();
-
-            if (eitaaUserName) {
-
-                $("applicant").value =
-                    eitaaUserName;
-
-            }
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        }
-    );
-
-    // دکمه بستن برنامک
-
-    $("closeBtn").addEventListener(
-        "click",
-        function () {
-
-            const app = getEitaaApp();
-
-            try {
-
-                if (
-                    app &&
-                    typeof app.close === "function"
-                ) {
-
-                    app.close();
-
-                } else {
-
-                    if (window.history.length > 1) {
-
-                        window.history.back();
-
-                    } else {
-
-                        alert(
-                            "برای خروج، صفحه را ببندید."
-                        );
-
-                    }
-
-                }
-
-            } catch (error) {
-
-                console.error("Close error:", error);
-
-                alert("برای خروج، صفحه را ببندید.");
-
-            }
-
-        }
-    );
-
-    // ارسال تا زمان احراز هویت غیرفعال است
-
-    $("submitBtn").disabled = true;
-
-    // اتصال به ایتا
-
-    setupEitaa();
-
-    if (document.readyState !== "complete") {
-
-        window.addEventListener(
-            "load",
-            function () {
-
-                if (!eitaaUserName) {
-
-                    setupEitaa();
-
-                }
-
-            },
-            { once: true }
-        );
-
-    }
-
-}
-
-// ===========================================
-// اجرای مستقل فرم
-// ===========================================
-
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        initApp
-    );
-
-} else {
-
-    initApp();
-
-}
+</html>
