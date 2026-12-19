@@ -2,7 +2,7 @@
 
 // ===========================================
 // سامانه درخواست پرداخت
-// نسخه 3.0
+// نسخه 4.0
 // ===========================================
 
 const $ = id => document.getElementById(id);
@@ -297,6 +297,7 @@ function updateCheckboxes() {
             if (targetId) {
 
                 const target = $(targetId);
+                checkbox.setAttribute("aria-expanded",String(checkbox.checked));
 
                 if (target) {
 
@@ -312,7 +313,9 @@ function updateCheckboxes() {
             }
 
         });
-
+    const active = !!document.querySelector('input[data-target]:checked');
+    $("officialGroup").disabled = !active;
+    $("officialGroup").classList.toggle("hidden",!active);
 }
 
 function setupCheckboxes() {
