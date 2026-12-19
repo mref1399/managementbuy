@@ -1,6 +1,6 @@
 /* =======================================
    سامانه درخواست پرداخت
-   نسخه 3.0
+   نسخه 4.0
 ======================================= */
 
 :root {
@@ -601,3 +601,6 @@ footer {
     }
 
 }
+
+#officialGroup {border:none;padding:0;margin:14px 0 0;min-width:0}
+.receipt legend{color:var(--primary);font-weight:bold}
