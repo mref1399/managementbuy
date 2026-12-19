@@ -2,87 +2,744 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>فرم درخواست خرید</title>
-    <link rel="stylesheet" href="styles.css">
-    
-    <!-- کتابخانه‌های تاریخ شمسی - ترتیب مهم است -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-jalaali/0.10.0/moment-jalaali.js"></script>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>فرم درخواست پرداخت</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f0f4f8;
+            color: #263238;
+            direction: rtl;
+            padding: 12px;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(
+                135deg,
+                #123b5d,
+                #087f8c
+            );
+            color: white;
+            padding: 24px 15px;
+            border-radius: 18px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        .header h1 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #e0f2f1;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 17px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #086e78;
+            border-bottom: 1px solid #e1e8ed;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #37474f;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dfe6;
+            border-radius: 10px;
+            background: #f9fbfc;
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+            color: #263238;
+            min-height: 48px;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #00897b;
+            background: white;
+            box-shadow: 0 0 0 3px #00897b15;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ba9b3;
+            font-size: 13px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .row .form-group {
+            margin-bottom: 0;
+            min-width: 0;
+        }
+
+        .amount-box {
+            position: relative;
+        }
+
+        .amount-input {
+            font-size: 22px;
+            font-weight: bold;
+            color: #00796b;
+            background: #f0faf7;
+            border: 1px solid #9ad5c3;
+            padding-left: 65px;
+            text-align: right;
+            direction: ltr;
+        }
+
+        .currency {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00897b;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .payment-options input {
+            display: none;
+        }
+
+        .payment-options label {
+            border: 1px solid #d5dfe6;
+            border-radius: 12px;
+            padding: 15px 5px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 0;
+            transition: 0.2s;
+        }
+
+        .payment-options input:checked + label {
+            border-color: #00897b;
+            background: #e0f5f0;
+            color: #00796b;
+            box-shadow: 0 0 0 1px #00897b;
+        }
+
+        .bank-number {
+            direction: ltr;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            color: #90a4ae;
+            font-size: 12px;
+            padding: 12px;
+        }
+
+        @media (max-width: 350px) {
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
 </head>
+
 <body>
-    <div class="container">
-        <header>
-            <h1>فرم درخواست خرید</h1>
-            <p class="subtitle">لطفاً اطلاعات زیر را با دقت تکمیل نمایید</p>
-        </header>
 
-        <form id="purchaseForm">
-            <div class="form-group">
-                <div class="form-row">
-                    <label>کد پروژه</label>
-                    <input type="text" id="projectName" required placeholder="کد پروژه را وارد کنید">
-                </div>
-                <div class="form-row">
-                    <label>تاریخ درخواست (شمسی)</label>
-                    <input type="text" id="requestDate" readonly class="date-display">
-                </div>
-            </div>
+<div class="container">
 
-            <section>
-                <h2>اقلام مورد نیاز</h2>
-                <div class="table-container">
-                    <table id="itemsTable">
-                        <thead>
-                            <tr>
-                                <th>شرح کالا/خدمات</th>
-                                <th>تعداد</th>
-                                <th>مبلغ واحد (ریال)</th>
-                                <th>مبلغ کل (ریال)</th>
-                                <th>حذف</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- ردیف‌ها به صورت پویا اضافه می‌شوند -->
-                        </tbody>
-                    </table>
-                </div>
-                <button type="button" id="addItemBtn" class="btn-add-item">+ افزودن ردیف</button>
-            </section>
+    <!-- عنوان فرم -->
 
-            <div class="summary">
-                <h2>جمع کل مبلغ: <span id="grandTotal">0</span> ریال</h2>
-            </div>
+    <div class="header">
 
-            <section class="invoice-section">
-                <label class="invoice-question">آیا فاکتور دارد؟</label>
-                <div class="radio-group">
-                    <label>
-                        <input type="radio" name="hasInvoice" id="invoiceQuestion" value="no" checked>
-                        خیر
-                    </label>
-                    <label>
-                        <input type="radio" name="hasInvoice" value="yes">
-                        بله
-                    </label>
-                </div>
-                <div id="fileUploadDiv" class="file-upload-wrapper hidden">
-                    <label for="invoiceFile">فایل فاکتور</label>
-                    <input type="file" id="invoiceFile" accept="image/*,.pdf">
-                </div>
-            </section>
+        <h1>فرم درخواست پرداخت وجه</h1>
 
-            <section>
-                <label for="description">توضیحات (اختیاری)</label>
-                <textarea id="description" rows="4" placeholder="توضیحات تکمیلی در صورت نیاز..."></textarea>
-            </section>
+        <p>
+            درخواست صدور چک، حواله بانکی یا دریافت وجه نقد
+        </p>
 
-            <div class="actions">
-                <button type="submit" class="btn-primary">ثبت و ارسال درخواست</button>
-            </div>
-        </form>
     </div>
 
-    <script src="app.js"></script>
+    <form id="paymentForm"
+          autocomplete="off"
+          onsubmit="return false;">
+
+        <!-- مشخصات درخواست -->
+
+        <div class="card">
+
+            <div class="card-title">
+                📋 مشخصات درخواست
+            </div>
+
+            <div class="row">
+
+                <div class="form-group">
+
+                    <label for="requestNumber">
+                        شماره درخواست
+                    </label>
+
+                    <input
+                        type="text"
+                        id="requestNumber"
+                        inputmode="numeric"
+                        placeholder="شماره درخواست">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="requestDate">
+                        تاریخ
+                    </label>
+
+                    <input
+                        type="text"
+                        id="requestDate"
+                        placeholder="۱۴۰۵/۰۱/۰۱">
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="applicant">
+                    نام و نام خانوادگی درخواست‌کننده
+                </label>
+
+                <input
+                    type="text"
+                    id="applicant"
+                    placeholder="نام و نام خانوادگی را وارد کنید">
+
+            </div>
+
+            <div class="row">
+
+                <div class="form-group">
+
+                    <label for="projectCode">
+                        کد پروژه
+                    </label>
+
+                    <input
+                        type="text"
+                        id="projectCode"
+                        placeholder="کد پروژه">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="expenseCode">
+                        کد هزینه
+                    </label>
+
+                    <input
+                        type="text"
+                        id="expenseCode"
+                        placeholder="کد هزینه">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- مشخصات فروشنده -->
+
+        <div class="card">
+
+            <div class="card-title">
+                👤 مشخصات فروشنده و موضوع درخواست
+            </div>
+
+            <div class="form-group">
+
+                <label for="seller">
+                    نام فروشنده
+                </label>
+
+                <input
+                    type="text"
+                    id="seller"
+                    placeholder="نام شخص یا شرکت">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="description">
+                    بابت
+                </label>
+
+                <textarea
+                    id="description"
+                    placeholder="شرح خرید کالا یا خدمات را وارد کنید"></textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="usage">
+                    محل مصرف در پروژه
+                </label>
+
+                <input
+                    type="text"
+                    id="usage"
+                    placeholder="محل مصرف را وارد کنید">
+
+            </div>
+
+        </div>
+
+        <!-- مبلغ درخواست -->
+
+        <div class="card">
+
+            <div class="card-title">
+                💰 مبلغ درخواستی
+            </div>
+
+            <div class="form-group">
+
+                <label for="amount">
+                    مبلغ به عدد (ریال)
+                </label>
+
+                <div class="amount-box">
+
+                    <input
+                        type="text"
+                        id="amount"
+                        class="amount-input"
+                        inputmode="numeric"
+                        placeholder="۰">
+
+                    <span class="currency">
+                        ریال
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="amountWords">
+                    مبلغ به حروف (ریال)
+                </label>
+
+                <textarea
+                    id="amountWords"
+                    placeholder="مبلغ را به حروف وارد کنید"></textarea>
+
+            </div>
+
+        </div>
+
+        <!-- روش پرداخت -->
+
+        <div class="card">
+
+            <div class="card-title">
+                💳 نحوه پرداخت
+            </div>
+
+            <div class="payment-options">
+
+                <input
+                    type="radio"
+                    name="paymentType"
+                    id="cardPayment"
+                    value="card">
+
+                <label for="cardPayment">
+                    💳 کارت به کارت
+                </label>
+
+                <input
+                    type="radio"
+                    name="paymentType"
+                    id="checkPayment"
+                    value="check">
+
+                <label for="checkPayment">
+                    📝 صدور چک
+                </label>
+
+                <input
+                    type="radio"
+                    name="paymentType"
+                    id="bankPayment"
+                    value="bank">
+
+                <label for="bankPayment">
+                    🏦 حواله بانکی
+                </label>
+
+                <input
+                    type="radio"
+                    name="paymentType"
+                    id="cashPayment"
+                    value="cash">
+
+                <label for="cashPayment">
+                    💵 وجه نقد
+                </label>
+
+            </div>
+
+        </div>
+
+        <!-- اطلاعات بانکی -->
+
+        <div class="card hidden" id="bankSection">
+
+            <div class="card-title">
+                🏦 مشخصات بانکی
+            </div>
+
+            <div class="form-group">
+
+                <label for="bankName">
+                    نام بانک
+                </label>
+
+                <input
+                    type="text"
+                    id="bankName"
+                    placeholder="نام بانک را وارد کنید">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="accountOwner">
+                    نام صاحب حساب
+                </label>
+
+                <input
+                    type="text"
+                    id="accountOwner"
+                    placeholder="نام و نام خانوادگی صاحب حساب">
+
+            </div>
+
+            <div class="form-group hidden" id="cardSection">
+
+                <label for="cardNumber">
+                    شماره کارت
+                </label>
+
+                <input
+                    type="text"
+                    id="cardNumber"
+                    class="bank-number"
+                    inputmode="numeric"
+                    maxlength="19"
+                    placeholder="0000-0000-0000-0000">
+
+            </div>
+
+            <div class="form-group hidden" id="shebaSection">
+
+                <label for="shebaNumber">
+                    شماره شبا
+                </label>
+
+                <input
+                    type="text"
+                    id="shebaNumber"
+                    class="bank-number"
+                    maxlength="26"
+                    placeholder="IR">
+
+            </div>
+
+            <div class="form-group hidden" id="accountSection">
+
+                <label for="accountNumber">
+                    شماره حساب
+                </label>
+
+                <input
+                    type="text"
+                    id="accountNumber"
+                    class="bank-number"
+                    inputmode="numeric"
+                    placeholder="شماره حساب را وارد کنید">
+
+            </div>
+
+        </div>
+
+        <!-- توضیحات -->
+
+        <div class="card">
+
+            <div class="card-title">
+                📄 توضیحات تکمیلی
+            </div>
+
+            <div class="form-group">
+
+                <textarea
+                    id="notes"
+                    placeholder="در صورت نیاز توضیحات را وارد کنید"></textarea>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="footer">
+        سامانه درخواست پرداخت | نسخه ۱.۰
+        <br>
+        نسخه آزمایشی ـ اطلاعات ذخیره نمی‌شود
+    </div>
+
+</div>
+
+<script>
+
+    // تاریخ شمسی خودکار
+
+    const today = new Date();
+
+    const persianDate = new Intl.DateTimeFormat(
+        'fa-IR-u-ca-persian',
+        {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }
+    ).format(today);
+
+    document.getElementById("requestDate").value =
+        persianDate;
+
+
+    // تبدیل اعداد فارسی و عربی به انگلیسی
+
+    function toEnglishNumbers(value) {
+
+        return value
+
+            .replace(/[۰-۹]/g, function(number) {
+                return "۰۱۲۳۴۵۶۷۸۹".indexOf(number);
+            })
+
+            .replace(/[٠-٩]/g, function(number) {
+                return "٠١٢٣٤٥٦٧٨٩".indexOf(number);
+            });
+
+    }
+
+
+    // تبدیل اعداد انگلیسی به فارسی
+
+    function toPersianNumbers(value) {
+
+        return value.replace(/\d/g, function(number) {
+            return "۰۱۲۳۴۵۶۷۸۹"[Number(number)];
+        });
+
+    }
+
+
+    // جداکننده سه رقمی مبلغ ریالی
+
+    const amountInput = document.getElementById("amount");
+
+    amountInput.addEventListener("input", function() {
+
+        let value = toEnglishNumbers(this.value);
+
+        value = value.replace(/\D/g, "");
+
+        if (!value) {
+
+            this.value = "";
+
+            return;
+
+        }
+
+        value = value.replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            "٬"
+        );
+
+        this.value = toPersianNumbers(value);
+
+    });
+
+
+    // نمایش اطلاعات متناسب با نوع پرداخت
+
+    const paymentTypes = document.querySelectorAll(
+        'input[name="paymentType"]'
+    );
+
+    const bankSection =
+        document.getElementById("bankSection");
+
+    const cardSection =
+        document.getElementById("cardSection");
+
+    const shebaSection =
+        document.getElementById("shebaSection");
+
+    const accountSection =
+        document.getElementById("accountSection");
+
+
+    paymentTypes.forEach(function(item) {
+
+        item.addEventListener("change", function() {
+
+            let type = this.value;
+
+            bankSection.classList.add("hidden");
+
+            cardSection.classList.add("hidden");
+
+            shebaSection.classList.add("hidden");
+
+            accountSection.classList.add("hidden");
+
+
+            if (type === "card") {
+
+                bankSection.classList.remove("hidden");
+
+                cardSection.classList.remove("hidden");
+
+            }
+
+
+            if (type === "bank") {
+
+                bankSection.classList.remove("hidden");
+
+                shebaSection.classList.remove("hidden");
+
+                accountSection.classList.remove("hidden");
+
+            }
+
+
+            if (type === "check") {
+
+                bankSection.classList.remove("hidden");
+
+                accountSection.classList.remove("hidden");
+
+            }
+
+        });
+
+    });
+
+
+    // مرتب سازی شماره کارت
+
+    document.getElementById("cardNumber")
+        .addEventListener("input", function() {
+
+            let value = toEnglishNumbers(this.value);
+
+            value = value.replace(/\D/g, "");
+
+            value = value.substring(0, 16);
+
+            this.value = value
+                .replace(/(\d{4})(?=\d)/g, "$1-");
+
+        });
+
+</script>
+
 </body>
 </html>
